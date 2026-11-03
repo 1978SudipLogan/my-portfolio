@@ -28,7 +28,7 @@ export function ScrollUI() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.9 }}
             transition={{ duration: 0.3 }}
-            className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-40 grid place-items-center rounded-full border border-line-strong bg-ink-2/80 text-fg shadow-[0_10px_30px_-10px_rgb(0_0_0/0.7)] backdrop-blur-xl transition-colors hover:border-accent/60 hover:text-accent md:bottom-8 md:right-8 size-11 md:size-12"
+            className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-40 grid place-items-center rounded-md border border-line-strong bg-ink-2/90 text-fg shadow-[0_10px_30px_-10px_rgb(0_0_0/0.7)] backdrop-blur-xl transition-colors hover:border-accent/60 hover:text-accent hover:shadow-[0_0_20px_-6px_rgb(0_255_136/0.6)] md:bottom-8 md:right-8 size-11 md:size-12"
           >
             <ArrowUp className="size-5" />
           </motion.a>

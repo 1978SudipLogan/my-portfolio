@@ -8,6 +8,7 @@ import type { Project } from "@/data/types";
 import { ProjectCover } from "@/components/ui/ProjectCover";
 import { Accent, SectionHeading } from "@/components/ui/SectionHeading";
 import { BrandIcon } from "@/components/ui/BrandIcon";
+import { TerminalBar } from "@/components/ui/TerminalBar";
 
 type Category = (typeof projectCategories)[number];
 
@@ -43,8 +44,9 @@ function ProjectCard({ project, index, wide, onOpen }: { project: Project; index
         onPointerMove={onMove}
         onPointerLeave={reset}
         style={{ rotateX: rotX, rotateY: rotY, transformStyle: "preserve-3d" }}
-        className="group relative flex h-full flex-col overflow-hidden rounded-[28px] border border-line bg-ink-2 transition-colors duration-500 hover:border-line-strong has-[:focus-visible]:border-accent/60"
+        className="glow-hover group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface/80 has-[:focus-visible]:border-accent/60"
       >
+        <TerminalBar path={`~/projects/${project.slug}`} />
         <div className={`relative overflow-hidden ${wide ? "aspect-[16/10] md:aspect-[21/9]" : "aspect-[16/10]"}`}>
           <ProjectCover
             project={project}
@@ -54,12 +56,12 @@ function ProjectCard({ project, index, wide, onOpen }: { project: Project; index
           <div className="absolute inset-0 bg-gradient-to-t from-ink-2 via-ink-2/5 to-transparent" />
           <div className="absolute left-5 top-5 flex gap-2">
             {project.featured && (
-              <span className="rounded-full border border-line-strong bg-ink/60 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] backdrop-blur">
+              <span className="rounded-md border border-accent/30 bg-ink/75 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-accent backdrop-blur">
                 Featured
               </span>
             )}
             {project.liveUrl && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-mint/30 bg-ink/60 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-mint backdrop-blur">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-mint/30 bg-ink/60 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-mint backdrop-blur">
                 <span className="size-1.5 rounded-full bg-mint" /> Live
               </span>
             )}
@@ -67,7 +69,7 @@ function ProjectCard({ project, index, wide, onOpen }: { project: Project; index
         </div>
 
         <div className="flex flex-1 flex-col p-6 md:p-7">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent/80">
             {project.category}
             {project.year && ` · ${project.year}`}
           </p>
@@ -75,12 +77,12 @@ function ProjectCard({ project, index, wide, onOpen }: { project: Project; index
           <p className="mt-1.5 text-muted">{project.tagline}</p>
           <ul className="mt-5 flex flex-wrap gap-1.5">
             {project.stack.slice(0, 4).map((t) => (
-              <li key={t} className="rounded-full border border-line px-2.5 py-1 text-xs text-fg/70">
+              <li key={t} className="rounded-md border border-line bg-ink/50 px-2.5 py-1 font-mono text-[11px] text-fg/75">
                 {t}
               </li>
             ))}
             {project.stack.length > 4 && (
-              <li className="rounded-full px-1.5 py-1 text-xs text-dim">+{project.stack.length - 4} more</li>
+              <li className="rounded-md px-1.5 py-1 font-mono text-[11px] text-dim">+{project.stack.length - 4} more</li>
             )}
           </ul>
 
@@ -90,7 +92,7 @@ function ProjectCard({ project, index, wide, onOpen }: { project: Project; index
               type="button"
               onClick={onOpen}
               aria-haspopup="dialog"
-              className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm font-medium transition-colors outline-none after:absolute after:inset-0 after:content-[''] group-hover:border-fg/40"
+              className="inline-flex items-center gap-1.5 rounded-md border border-line-strong px-4 py-2 text-sm font-medium transition-colors outline-none group-hover:text-accent after:absolute after:inset-0 after:content-[''] group-hover:border-fg/40"
             >
               View details <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:rotate-45" />
             </button>
@@ -99,7 +101,7 @@ function ProjectCard({ project, index, wide, onOpen }: { project: Project; index
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="relative z-10 inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-accent-soft"
+                className="relative z-10 inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-ink shadow-[0_0_20px_-8px_rgb(0_255_136/0.7)] transition-colors hover:bg-accent-soft"
               >
                 Live site <ExternalLink className="size-3.5" />
               </a>
@@ -110,7 +112,7 @@ function ProjectCard({ project, index, wide, onOpen }: { project: Project; index
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${project.title} source code`}
-                className="relative z-10 grid size-9 place-items-center rounded-full border border-line text-muted transition-colors hover:text-fg"
+                className="relative z-10 grid size-9 place-items-center rounded-md border border-line text-muted transition-colors hover:border-accent/50 hover:text-accent"
               >
                 <BrandIcon icon="github" />
               </a>
@@ -143,7 +145,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
       aria-labelledby="project-dialog-title"
-      className="m-auto max-h-[92dvh] w-[min(920px,calc(100vw-1.5rem))] overflow-y-auto rounded-[28px] border border-line-strong bg-ink-2 p-0 text-fg backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+      className="m-auto max-h-[92dvh] w-[min(920px,calc(100vw-1.5rem))] overflow-y-auto rounded-xl border border-line-strong bg-ink-2 p-0 text-fg shadow-[0_0_60px_-20px_rgb(0_255_136/0.35)] backdrop:bg-black/75 backdrop:backdrop-blur-sm"
     >
       <AnimatePresence>
         {project && (
@@ -154,13 +156,14 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
             exit={{ opacity: 0 }}
             transition={{ duration: 0.5 }}
           >
+            <TerminalBar path={`~/projects/${project.slug}`} className="pr-16" />
             <div className="relative aspect-[16/8] overflow-hidden">
               <ProjectCover project={project} sizes="(min-width: 960px) 920px, 100vw" className="absolute inset-0 size-full" />
               <div className="absolute inset-0 bg-gradient-to-t from-ink-2 via-transparent to-transparent" />
               <button
                 type="button"
                 onClick={onClose}
-                className="absolute right-4 top-4 grid size-10 place-items-center rounded-full border border-line-strong bg-ink/70 backdrop-blur transition-colors hover:bg-ink"
+                className="absolute right-4 top-4 grid size-10 place-items-center rounded-md border border-line-strong bg-ink/70 backdrop-blur transition-colors hover:bg-ink"
                 aria-label="Close case study"
                 autoFocus
               >
@@ -195,7 +198,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                   <h4 className="font-mono text-xs uppercase tracking-[0.2em] text-dim">Stack</h4>
                   <ul className="mt-3 flex flex-wrap gap-1.5">
                     {project.stack.map((t) => (
-                      <li key={t} className="rounded-full border border-line px-2.5 py-1 text-xs text-fg/80">
+                      <li key={t} className="rounded-md border border-line bg-ink/50 px-2.5 py-1 font-mono text-[11px] text-fg/80">
                         {t}
                       </li>
                     ))}
@@ -208,7 +211,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-accent-soft"
+                        className="inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-accent-soft"
                       >
                         Visit live site <ExternalLink className="size-3.5" />
                       </a>
@@ -218,7 +221,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                         href={project.repoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-line-strong px-4 py-2 text-sm transition-colors hover:border-accent/50 hover:text-accent"
                       >
                         <BrandIcon icon="github" /> Source
                       </a>
@@ -260,12 +263,12 @@ export function Projects() {
               type="button"
               onClick={() => setFilter(c)}
               aria-pressed={filter === c}
-              className={`relative rounded-full border px-4 py-2 text-sm transition-colors ${
+              className={`relative rounded-md border px-4 py-2 text-sm transition-colors ${
                 filter === c ? "border-transparent text-ink" : "border-line text-muted hover:text-fg"
               }`}
             >
               {filter === c && (
-                <motion.span layoutId="filter-pill" className="absolute inset-0 -z-10 rounded-full bg-fg" transition={{ type: "spring", stiffness: 400, damping: 34 }} />
+                <motion.span layoutId="filter-pill" className="absolute inset-0 -z-10 rounded-md bg-accent" transition={{ type: "spring", stiffness: 400, damping: 34 }} />
               )}
               <span className="relative">{c}</span>
             </button>

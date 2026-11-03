@@ -6,8 +6,8 @@ import { useMemo, useRef, useState, type ComponentRef } from "react";
 import * as THREE from "three";
 import type { SceneProps } from "./SceneGate";
 
-const ACCENT = new THREE.Color("#22d3ee");
-const IRIS = new THREE.Color("#3b82f6");
+const ACCENT = new THREE.Color("#00ff88");
+const IRIS = new THREE.Color("#00e5ff");
 
 /** Iridescent, slowly-breathing core. */
 function Core({ reducedMotion }: { reducedMotion: boolean }) {
@@ -31,7 +31,7 @@ function Core({ reducedMotion }: { reducedMotion: boolean }) {
       <icosahedronGeometry args={[1, 48]} />
       <MeshDistortMaterial
         ref={material}
-        color="#15203a"
+        color="#0b2a1e"
         roughness={0.2}
         metalness={0.7}
         clearcoat={1}
@@ -75,10 +75,10 @@ function Rings() {
 /** Small satellites that orbit on Float. */
 function Satellites() {
   const items = [
-    { pos: [2.4, 1.1, -0.4], s: 0.14, geo: "oct", color: "#22d3ee" },
-    { pos: [2.6, -1.9, 0.3], s: 0.11, geo: "box", color: "#3b82f6" },
-    { pos: [-1.7, 1.6, -0.8], s: 0.08, geo: "ico", color: "#67e8f9" },
-    { pos: [1.6, -1.7, 0.6], s: 0.1, geo: "ico", color: "#e6edf7" },
+    { pos: [2.4, 1.1, -0.4], s: 0.14, geo: "oct", color: "#00ff88" },
+    { pos: [2.6, -1.9, 0.3], s: 0.11, geo: "box", color: "#00e5ff" },
+    { pos: [-1.7, 1.6, -0.8], s: 0.08, geo: "ico", color: "#5effb0" },
+    { pos: [1.6, -1.7, 0.6], s: 0.1, geo: "ico", color: "#f1f5f9" },
   ] as const;
   return (
     <>
@@ -128,7 +128,7 @@ function Dust({ count = 700 }: { count?: number }) {
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
-      <pointsMaterial size={0.022} color="#e6edf7" transparent opacity={0.55} sizeAttenuation depthWrite={false} />
+      <pointsMaterial size={0.022} color="#f1f5f9" transparent opacity={0.55} sizeAttenuation depthWrite={false} />
     </points>
   );
 }
@@ -159,9 +159,9 @@ export default function HeroScene({ active, reducedMotion }: SceneProps) {
     >
       <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.75)} />
       <ambientLight intensity={0.25} />
-      <directionalLight position={[4, 5, 3]} intensity={2.2} color="#dff6ff" />
-      <pointLight position={[-4, -2, 2]} intensity={30} color="#3b82f6" />
-      <pointLight position={[3, -3, -2]} intensity={25} color="#22d3ee" />
+      <directionalLight position={[4, 5, 3]} intensity={2.2} color="#e3fff0" />
+      <pointLight position={[-4, -2, 2]} intensity={30} color="#00e5ff" />
+      <pointLight position={[3, -3, -2]} intensity={25} color="#00ff88" />
 
       <group position={[isSmall ? 0.6 : 0.2, isSmall ? 0.35 : 0, 0]} scale={isSmall ? 0.62 : 1}>
         <Float speed={reducedMotion ? 0 : 1.2} rotationIntensity={0.4} floatIntensity={0.8}>
@@ -175,8 +175,8 @@ export default function HeroScene({ active, reducedMotion }: SceneProps) {
 
       {/* Local light-former environment: no HDR files fetched from the network. */}
       <Environment resolution={128}>
-        <Lightformer form="ring" intensity={4} color="#22d3ee" position={[3, 2, 4]} scale={3} />
-        <Lightformer form="rect" intensity={3} color="#3b82f6" position={[-4, 1, 2]} scale={[4, 2, 1]} />
+        <Lightformer form="ring" intensity={4} color="#00ff88" position={[3, 2, 4]} scale={3} />
+        <Lightformer form="rect" intensity={3} color="#00e5ff" position={[-4, 1, 2]} scale={[4, 2, 1]} />
         <Lightformer form="rect" intensity={2} color="#ffffff" position={[0, 5, -3]} scale={[6, 1, 1]} />
       </Environment>
     </Canvas>

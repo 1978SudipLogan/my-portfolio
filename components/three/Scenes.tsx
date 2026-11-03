@@ -14,10 +14,10 @@ function OrbFallback({ size = "lg" }: { size?: "lg" | "md" }) {
   return (
     <div className="absolute inset-0 grid place-items-center">
       <div className={`relative aspect-square ${dim} animate-float`}>
-        <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_32%_28%,#67e8f9_0%,#22d3ee_28%,#0b3b5c_58%,#0c101c_78%)] opacity-90 blur-[2px]" />
+        <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_32%_28%,#5effb0_0%,#00ff88_28%,#063d27_58%,#07120e_78%)] opacity-90 blur-[2px]" />
         <div className="absolute inset-[-14%] rounded-full border border-accent/30 [transform:rotateX(70deg)]" />
         <div className="absolute inset-[-26%] rounded-full border border-iris/20 [transform:rotateX(70deg)_rotateY(20deg)]" />
-        <div className="absolute inset-0 rounded-full shadow-[0_0_120px_30px_rgb(34_211_238/0.22)]" />
+        <div className="absolute inset-0 rounded-full shadow-[0_0_120px_30px_rgb(0_255_136/0.22)]" />
       </div>
     </div>
   );

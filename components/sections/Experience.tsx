@@ -95,15 +95,15 @@ export function Experience() {
           <li key={job.company + job.period} className="relative grid gap-4 pb-16 pl-8 last:pb-0 md:grid-cols-4 md:gap-10 md:pl-0">
             <span
               data-dot
-              className="absolute left-[-6px] top-1.5 size-3 rounded-full border-2 border-accent bg-surface md:left-[calc(25%-6px)]"
+              className="absolute left-[-6px] top-1.5 size-3 rounded-full border-2 border-accent bg-surface shadow-[0_0_12px_rgb(0_255_136/0.6)] md:left-[calc(25%-6px)]"
             />
             <Reveal className="md:pr-10 md:text-right" y={16}>
               <p className="font-mono text-sm text-accent">{job.period}</p>
-              {job.location && <p className="mt-1 text-sm text-dim">{job.location}</p>}
+              {job.location && <p className="mt-1 font-mono text-xs text-dim">{job.location}</p>}
             </Reveal>
             <Reveal className="md:col-span-3 md:pl-6" delay={0.08 + i * 0.02} y={16}>
               <h3 className="font-display text-2xl font-semibold tracking-tight md:text-3xl">{job.role}</h3>
-              <p className="mt-1 text-fg/70">{job.company}</p>
+              <p className="mt-1 font-mono text-sm text-accent-soft">{job.company}</p>
               <p className="mt-4 max-w-2xl leading-relaxed text-muted">{job.summary}</p>
               <ul className="mt-5 space-y-2">
                 {job.achievements.map((a) => (
@@ -117,7 +117,7 @@ export function Experience() {
               </ul>
               <ul className="mt-5 flex flex-wrap gap-1.5">
                 {job.stack.map((t) => (
-                  <li key={t} className="rounded-full border border-line px-2.5 py-1 font-mono text-[11px] text-muted">
+                  <li key={t} className="rounded-md border border-line bg-ink-2/60 px-2.5 py-1 font-mono text-[11px] text-muted transition-colors hover:border-accent/50 hover:text-accent">
                     {t}
                   </li>
                 ))}

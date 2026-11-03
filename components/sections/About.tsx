@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Briefcase, Building2, Clock, Layers, Mail, MapPin, Phone, Rocket, Smartphone, type LucideIcon } from "lucide-react";
 import { personal } from "@/data/personal";
 import type { PersonalInfo } from "@/data/types";
@@ -6,6 +7,7 @@ import { BrandIcon } from "@/components/ui/BrandIcon";
 import { Accent, SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
+import { TerminalBar } from "@/components/ui/TerminalBar";
 
 const strengthIcons: Record<PersonalInfo["strengths"][number]["icon"], LucideIcon> = {
   layers: Layers,
@@ -13,12 +15,6 @@ const strengthIcons: Record<PersonalInfo["strengths"][number]["icon"], LucideIco
   building: Building2,
   rocket: Rocket,
 };
-
-const initials = personal.name
-  .split(" ")
-  .map((w) => w[0])
-  .join("")
-  .slice(0, 2);
 
 function ProfileCard() {
   const facts = [
@@ -31,29 +27,34 @@ function ProfileCard() {
     { icon: Phone, label: "Phone", value: personal.phone, href: `tel:${personal.phone.replace(/[^\d+]/g, "")}` },
   ].filter((r) => r.value.trim() !== "");
   return (
-    <div className="relative overflow-hidden rounded-[28px] border border-line bg-ink-2/80 p-6 md:p-7">
-      <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-accent/15 blur-3xl" />
-      <div className="flex items-center gap-4">
-        <div className="relative shrink-0 rounded-full bg-gradient-to-br from-accent-soft via-accent to-iris p-[2px]">
-          <div className="grid size-16 place-items-center rounded-full bg-ink-2 font-display text-xl font-bold tracking-tight">
-            {initials}
-          </div>
-          {personal.available && (
-            <span className="absolute bottom-0.5 right-0.5 size-3.5 rounded-full border-2 border-ink-2 bg-mint" />
-          )}
-        </div>
-        <div className="min-w-0">
-          <p className="font-display text-xl font-semibold tracking-tight">{personal.name}</p>
-          <p className="text-sm text-muted">{personal.role}</p>
+    <div className="glow-hover group/profile relative overflow-hidden rounded-xl border border-line bg-surface/80 p-6 md:p-7">
+      <TerminalBar path="~/profile" className="-mx-6 -mt-6 md:-mx-7 md:-mt-7" />
+      <div className="relative -mx-6 mb-6 aspect-[6/5] overflow-hidden md:-mx-7">
+        <Image
+          src={personal.photo}
+          alt={`Portrait of ${personal.name}`}
+          fill
+          sizes="(min-width: 1024px) 440px, (min-width: 640px) 600px, 100vw"
+          className="object-cover object-[50%_22%] transition-transform duration-[1.2s] ease-out-expo group-hover/profile:scale-[1.04]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-surface from-15% via-surface/50 via-40% to-transparent to-70%" />
+        {personal.available && (
+          <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-md border border-accent/30 bg-ink/70 px-3 py-1 font-mono text-xs text-fg/90 backdrop-blur">
+            <span className="size-2 animate-pulse-dot rounded-full bg-mint" /> Available
+          </span>
+        )}
+        <div className="absolute inset-x-6 bottom-5 md:inset-x-7">
+          <p className="font-display text-2xl font-semibold tracking-tight">{personal.name}</p>
+          <p className="font-mono text-xs text-accent">{personal.role}</p>
         </div>
       </div>
 
-      <dl className="mt-6 space-y-3.5 border-t border-line pt-6">
+      <dl className="space-y-3.5">
         {facts.map(({ icon: Icon, label, value }) => (
           <div key={label} className="flex items-start gap-3">
             <Icon className="mt-0.5 size-4 shrink-0 text-accent" />
             <div className="text-sm">
-              <dt className="text-dim">{label}</dt>
+              <dt className="font-mono text-xs text-dim">{label}</dt>
               <dd className="text-fg/90">{value}</dd>
             </div>
           </div>
@@ -62,7 +63,7 @@ function ProfileCard() {
           <div key={label} className="flex items-start gap-3">
             <Icon className="mt-0.5 size-4 shrink-0 text-accent" />
             <div className="min-w-0 text-sm">
-              <dt className="text-dim">{label}</dt>
+              <dt className="font-mono text-xs text-dim">{label}</dt>
               <dd>
                 <a href={href} className="break-all text-fg/90 underline-offset-4 hover:text-accent hover:underline">
                   {value}
@@ -76,7 +77,7 @@ function ProfileCard() {
       <div className="mt-6 flex items-center gap-2">
         <a
           href="#contact"
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-accent-soft"
+          className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-accent px-4 py-2.5 text-sm font-semibold text-ink shadow-[0_0_20px_-8px_rgb(0_255_136/0.7)] transition-colors hover:bg-accent-soft"
         >
           <Mail className="size-4" /> Hire me
         </a>
@@ -87,7 +88,7 @@ function ProfileCard() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={s.label}
-            className="grid size-10 place-items-center rounded-full border border-line text-muted transition-colors hover:border-line-strong hover:text-fg"
+            className="grid size-10 place-items-center rounded-md border border-line text-muted transition-colors hover:border-accent/50 hover:text-accent"
           >
             <BrandIcon icon={s.icon} />
           </a>
@@ -125,12 +126,12 @@ export function About() {
             <ProfileCard />
           </Reveal>
           <Reveal delay={0.1}>
-            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[28px] border border-line bg-line">
+            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
               {personal.stats.map((s) => (
-                <div key={s.label} className="bg-ink-2 p-5 md:p-6">
+                <div key={s.label} className="bg-surface/90 p-5 transition-colors hover:bg-ink-2 md:p-6">
                   <dt className="sr-only">{s.label}</dt>
                   <dd>
-                    <span className="block bg-gradient-to-br from-fg to-fg/60 bg-clip-text font-display text-4xl font-semibold tracking-tight text-transparent">
+                    <span className="text-gradient block font-mono text-4xl font-semibold tracking-tight">
                       {s.value}
                     </span>
                     <span className="mt-1.5 block text-sm leading-snug text-muted">{s.label}</span>
@@ -148,8 +149,8 @@ export function About() {
           const Icon = strengthIcons[s.icon];
           return (
             <Reveal key={s.title} delay={0.06 * i} className="h-full">
-              <SpotlightCard className="group h-full rounded-3xl border border-line bg-ink-2/60 p-6 transition-colors duration-500 hover:border-line-strong">
-                <span className="grid size-10 place-items-center rounded-xl bg-accent/10 text-accent transition-transform duration-500 group-hover:scale-110">
+              <SpotlightCard className="glow-hover group h-full rounded-xl border border-line bg-surface/60 p-6">
+                <span className="grid size-10 place-items-center rounded-lg border border-accent/25 bg-accent/10 text-accent transition-transform duration-500 group-hover:scale-110">
                   <Icon className="size-5" />
                 </span>
                 <h4 className="mt-5 font-display text-lg font-semibold tracking-tight">{s.title}</h4>

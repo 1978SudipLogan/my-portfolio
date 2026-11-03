@@ -8,6 +8,8 @@ import { activeSocials } from "@/data/socials";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { HeroVisual } from "@/components/three/Scenes";
 import { Magnetic } from "@/components/ui/Magnetic";
+import { MatrixRain } from "@/components/ui/MatrixRain";
+import { Cursor } from "@/components/ui/SectionHeading";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -43,13 +45,16 @@ export function Hero() {
     <section ref={ref} id="top" className="relative isolate flex min-h-[100svh] flex-col overflow-hidden">
       {/* Atmosphere */}
       <div className="hairline-grid pointer-events-none absolute inset-0 -z-20" />
-      <div className="pointer-events-none absolute -top-40 right-[-10%] -z-20 size-[640px] rounded-full bg-accent/20 blur-[140px]" />
-      <div className="pointer-events-none absolute bottom-[-20%] left-[-10%] -z-20 size-[520px] rounded-full bg-iris/15 blur-[140px]" />
+      <MatrixRain className="pointer-events-none absolute inset-0 -z-20 hidden size-full opacity-[0.16] [mask-image:linear-gradient(to_right,transparent_5%,black_55%),linear-gradient(to_bottom,black_60%,transparent)] [mask-composite:intersect] md:block" />
+      <div className="pointer-events-none absolute -top-40 right-[-10%] -z-20 size-[640px] rounded-full bg-accent/[0.09] blur-[140px]" />
+      <div className="pointer-events-none absolute bottom-[-20%] left-[-10%] -z-20 size-[520px] rounded-full bg-iris/[0.07] blur-[140px]" />
+      {/* Slow scan sweep (decorative, desktop only) */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 hidden h-40 animate-scan bg-gradient-to-b from-transparent via-accent/[0.035] to-transparent md:block" />
 
       {/* 3D */}
       <motion.div
         style={{ y: visualY, opacity: visualOpacity }}
-        className="absolute inset-x-0 top-[2%] -z-10 h-[40svh] md:inset-y-0 md:left-[38%] md:right-[-6%] md:top-0 md:h-auto"
+        className="absolute inset-x-0 top-[2%] -z-10 h-[34svh] min-[400px]:h-[40svh] md:inset-y-0 md:left-[38%] md:right-[-6%] md:top-0 md:h-auto"
       >
         <HeroVisual />
       </motion.div>
@@ -67,7 +72,7 @@ export function Hero() {
           className="mb-7 flex flex-wrap items-center gap-3"
         >
           {personal.available && (
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white/[0.03] px-3.5 py-1.5 text-xs text-fg/90 backdrop-blur">
+            <span className="inline-flex items-center gap-2 rounded-md border border-accent/25 bg-accent/[0.06] px-3.5 py-1.5 font-mono text-xs text-fg/90 backdrop-blur">
               <span className="size-2 animate-pulse-dot rounded-full bg-mint" />
               {personal.availability}
             </span>
@@ -81,19 +86,23 @@ export function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.2 }}
-          className="mb-4 font-mono text-xs uppercase tracking-[0.28em] text-accent"
+          className="mb-5 font-mono text-xs uppercase tracking-[0.22em] text-accent"
         >
+          <span aria-hidden="true" className="mr-2 text-dim">
+            {"$"}
+          </span>
           {personal.name} — {personal.role}
         </motion.p>
 
-        <h1 className="max-w-4xl font-display text-[clamp(2.6rem,7.6vw,6.5rem)] font-semibold leading-[0.9] tracking-[-0.045em]">
+        <h1 className="max-w-4xl font-display text-[clamp(2.4rem,7.2vw,6.25rem)] font-bold leading-[0.95] tracking-[-0.04em]">
           <SplitWords text={personal.headline} delay={0.25} />
           <br />
           <SplitWords
             text={personal.headlineAccent}
             delay={0.5}
-            className="font-serif font-normal italic tracking-[-0.02em] text-gradient"
+            className="text-gradient"
           />
+          <Cursor className="ml-1 h-[0.75em] w-[0.42em] translate-y-[-0.06em]" />
         </h1>
 
         <motion.p
@@ -114,7 +123,7 @@ export function Hero() {
           <Magnetic>
             <a
               href="#work"
-              className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-ink shadow-[0_10px_40px_-8px_rgb(34_211_238/0.45)] transition-colors hover:bg-accent-soft"
+              className="group inline-flex items-center gap-2 rounded-md bg-accent px-6 py-3.5 text-sm font-semibold text-ink shadow-[0_0_28px_-8px_rgb(0_255_136/0.6)] transition-all hover:bg-accent-soft hover:shadow-[0_0_36px_-6px_rgb(0_255_136/0.75)]"
             >
               Explore My Work
               <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:rotate-45" />
@@ -123,7 +132,7 @@ export function Hero() {
           <Magnetic>
             <a
               href="#contact"
-              className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-white/[0.02] px-6 py-3.5 text-sm font-medium backdrop-blur transition-colors hover:border-fg/40 hover:bg-white/[0.06]"
+              className="inline-flex items-center gap-2 rounded-md border border-line-strong bg-accent/[0.03] px-6 py-3.5 text-sm font-medium backdrop-blur transition-colors hover:border-accent/60 hover:text-accent"
             >
               Let&apos;s Work Together
             </a>
@@ -137,7 +146,7 @@ export function Hero() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={s.label}
-                  className="grid size-11 place-items-center rounded-full text-muted transition-colors hover:bg-white/[0.06] hover:text-fg"
+                  className="grid size-11 place-items-center rounded-md text-muted transition-colors hover:bg-accent/10 hover:text-accent"
                 >
                   <BrandIcon icon={s.icon} className="size-[18px]" />
                 </a>
@@ -160,7 +169,7 @@ export function Hero() {
             {personal.heroStack.map((t) => (
               <li
                 key={t}
-                className="rounded-full border border-line bg-white/[0.02] px-3 py-1 font-mono text-[11px] text-fg/75 backdrop-blur"
+                className="rounded-md border border-line bg-ink-2/70 px-3 py-1 font-mono text-[11px] text-fg/75 transition-colors hover:border-accent/50 hover:text-accent"
               >
                 {t}
               </li>
@@ -177,7 +186,7 @@ export function Hero() {
         className="absolute bottom-6 right-6 hidden items-center gap-3 font-mono text-[11px] uppercase tracking-[0.25em] text-muted hover:text-fg md:flex"
       >
         Scroll
-        <span className="grid size-9 place-items-center rounded-full border border-line">
+        <span className="grid size-9 place-items-center rounded-md border border-line">
           <ArrowDown className="size-3.5 animate-bounce" />
         </span>
       </motion.a>

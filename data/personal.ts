@@ -18,6 +18,7 @@ export const personal: PersonalInfo = {
   available: true,
   email: "kumarsudip053@gmail.com",
   phone: "+91 79799 12877",
+  photo: "/sudip.jpg",
   whatsapp: "",
   resumeUrl: "",
   copyrightYear: "2026",

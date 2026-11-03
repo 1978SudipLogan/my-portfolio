@@ -3,12 +3,12 @@
  * Keep in sync with the @theme tokens in app/globals.css.
  */
 export const theme = {
-  ink: "#080b14",
-  ink2: "#0c101c",
-  surface: "#111827",
-  fg: "#e6edf7",
-  accent: "#22d3ee",
-  accentSoft: "#67e8f9",
-  iris: "#3b82f6",
-  mint: "#34d399",
+  ink: "#020806",
+  ink2: "#07120e",
+  surface: "#0a1712",
+  fg: "#f1f5f9",
+  accent: "#00ff88",
+  accentSoft: "#00d978",
+  iris: "#00e5ff",
+  mint: "#00d978",
 } as const;

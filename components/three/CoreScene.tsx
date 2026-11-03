@@ -5,7 +5,7 @@ import { useRef } from "react";
 import * as THREE from "three";
 import type { SceneProps } from "./SceneGate";
 
-const accent = new THREE.Color("#22d3ee");
+const accent = new THREE.Color("#00ff88");
 const mint = new THREE.Color("#34d399");
 
 export type CoreSceneProps = {
@@ -46,15 +46,15 @@ function Reactor({ energy, reducedMotion }: CoreSceneProps & { reducedMotion: bo
     <group>
       <mesh ref={outer}>
         <icosahedronGeometry args={[1.5, 1]} />
-        <meshBasicMaterial color="#e6edf7" wireframe transparent opacity={0.18} />
+        <meshBasicMaterial color="#f1f5f9" wireframe transparent opacity={0.18} />
       </mesh>
       <mesh ref={inner}>
         <icosahedronGeometry args={[1, 0]} />
-        <meshBasicMaterial ref={innerMat} color="#22d3ee" wireframe toneMapped={false} />
+        <meshBasicMaterial ref={innerMat} color="#00ff88" wireframe toneMapped={false} />
       </mesh>
       <mesh ref={halo} rotation={[Math.PI / 2.4, 0, 0]}>
         <torusGeometry args={[2.05, 0.005, 6, 180]} />
-        <meshBasicMaterial color="#3b82f6" transparent opacity={0.6} toneMapped={false} />
+        <meshBasicMaterial color="#00e5ff" transparent opacity={0.6} toneMapped={false} />
       </mesh>
     </group>
   );

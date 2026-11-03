@@ -1,13 +1,14 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowUpRight, CircleAlert, Copy, Check, Info, Mail, MapPin, Phone, Send, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CircleAlert, Copy, Check, Info, Loader2, Mail, MapPin, Phone, RotateCcw, Send, type LucideIcon } from "lucide-react";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { personal } from "@/data/personal";
 import { ContactVisual } from "@/components/three/Scenes";
 import { activeSocials } from "@/data/socials";
 import { BrandIcon, WhatsAppIcon } from "@/components/ui/BrandIcon";
 import { Accent, SectionHeading } from "@/components/ui/SectionHeading";
+import { TerminalBar } from "@/components/ui/TerminalBar";
 import {
   budgetRanges,
   composeMessage,
@@ -23,6 +24,77 @@ import {
 const hasEmail = personal.email.trim() !== "";
 const hasWhatsApp = personal.whatsapp.trim() !== "";
 const hasPhone = personal.phone.trim() !== "";
+
+/**
+ * Formspree form ID (the part after /f/ in your form endpoint).
+ * Set NEXT_PUBLIC_FORMSPREE_ID in .env.local and in your hosting provider.
+ * When it's empty the form falls back to the preview + email/copy flow.
+ */
+const FORMSPREE_ID = (process.env.NEXT_PUBLIC_FORMSPREE_ID ?? "").trim();
+const formspreeEnabled = FORMSPREE_ID !== "";
+
+type SendStatus = "idle" | "sending" | "sent" | "error";
+
+async function sendToFormspree(form: ContactForm, gotcha: string): Promise<void> {
+  const { subject } = composeMessage(form);
+  const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: form.name.trim(),
+      email: form.email.trim(),
+      projectType: form.projectType,
+      budget: form.budget,
+      message: form.description.trim(),
+      _subject: subject,
+      _gotcha: gotcha,
+    }),
+  });
+  if (!res.ok) {
+    const data = (await res.json().catch(() => null)) as { errors?: { message: string }[] } | null;
+    throw new Error(data?.errors?.map((e) => e.message).join(", ") || `Request failed (${res.status})`);
+  }
+}
+
+/** Shown after Formspree accepts the message. */
+function SentPanel({ name, email, onReset }: { name: string; email: string; onReset: () => void }) {
+  return (
+    <motion.div
+      key="sent"
+      initial={{ opacity: 0, y: 24, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -12 }}
+      transition={{ duration: 0.6 }}
+      role="status"
+      aria-live="polite"
+      className="flex flex-col items-start gap-6 py-6"
+    >
+      <motion.span
+        initial={{ scale: 0, rotate: -45 }}
+        animate={{ scale: 1, rotate: 0 }}
+        transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.15 }}
+        className="grid size-14 place-items-center rounded-lg border border-accent/30 bg-accent/10 text-accent shadow-[0_0_24px_-8px_rgb(0_255_136/0.7)]"
+      >
+        <Check className="size-7" />
+      </motion.span>
+      <div>
+        <h3 className="font-display text-2xl font-semibold tracking-tight md:text-3xl">
+          Message sent — thanks, {name.trim().split(" ")[0]}!
+        </h3>
+        <p className="mt-3 max-w-md leading-relaxed text-muted">
+          I&apos;ve received your enquiry and will reply to <span className="font-mono text-sm text-fg">{email.trim()}</span> soon.
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={onReset}
+        className="inline-flex items-center gap-2 rounded-md border border-line-strong px-5 py-3 text-sm transition-colors hover:border-accent/50 hover:text-accent"
+      >
+        <RotateCcw className="size-4" /> Send another message
+      </button>
+    </motion.div>
+  );
+}
 const telHref = `tel:${personal.phone.replace(/[^\d+]/g, "")}`;
 
 /** Contact card: the value is a link (mailto / tel) with a one-click copy button. */
@@ -38,16 +110,16 @@ function CopyCard({ icon: Icon, href, value, label }: { icon: LucideIcon; href: 
     }
   };
   return (
-    <div className="flex items-center gap-2 rounded-2xl border border-line bg-ink-2/40 p-2 pl-4 transition-colors hover:border-line-strong">
+    <div className="glow-hover flex items-center gap-2 rounded-lg border border-line bg-surface/60 p-2 pl-4">
       <Icon className="size-5 shrink-0 text-accent" />
-      <a href={href} className="min-w-0 flex-1 truncate py-2 text-fg/90 hover:text-fg">
+      <a href={href} className="min-w-0 flex-1 truncate py-2 font-mono text-sm text-fg/90 hover:text-accent">
         {value}
       </a>
       <button
         type="button"
         onClick={copy}
         aria-label={copied ? `${label} copied` : `Copy ${label.toLowerCase()}`}
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-xs text-muted transition-colors hover:text-fg"
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-line px-3 py-2 font-mono text-xs text-muted transition-colors hover:border-accent/50 hover:text-accent"
       >
         {copied ? <Check className="size-3.5 text-mint" /> : <Copy className="size-3.5" />}
         <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
@@ -85,7 +157,7 @@ function Field({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="flex items-center gap-1.5 pt-2 text-sm text-accent-soft"
+            className="flex items-center gap-1.5 pt-2 text-sm text-[#ff7a8a]"
           >
             <CircleAlert className="size-3.5 shrink-0" /> {error}
           </motion.p>
@@ -120,10 +192,10 @@ function ChoiceGroup({
           return (
             <label
               key={opt}
-              className={`cursor-pointer rounded-full border px-4 py-2 text-sm transition-all duration-300 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-soft ${
+              className={`cursor-pointer rounded-md border px-4 py-2 text-sm transition-all duration-300 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-soft ${
                 checked
-                  ? "border-accent bg-accent/15 text-fg"
-                  : "border-line text-muted hover:border-line-strong hover:text-fg"
+                  ? "border-accent bg-accent/10 text-accent shadow-[0_0_16px_-6px_rgb(0_255_136/0.6)]"
+                  : "border-line text-muted hover:border-accent/40 hover:text-fg"
               }`}
             >
               <input
@@ -146,7 +218,7 @@ function ChoiceGroup({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="flex items-center gap-1.5 pt-2 text-sm text-accent-soft"
+            className="flex items-center gap-1.5 pt-2 text-sm text-[#ff7a8a]"
           >
             <CircleAlert className="size-3.5 shrink-0" /> {error}
           </motion.p>
@@ -157,9 +229,9 @@ function ChoiceGroup({
 }
 
 const inputCls =
-  "w-full rounded-2xl border bg-white/[0.02] px-4 py-3.5 text-fg placeholder:text-dim outline-none transition-colors duration-300 focus:bg-white/[0.04] focus-visible:outline-none";
+  "w-full rounded-lg border bg-ink/60 px-4 py-3.5 text-fg placeholder:text-dim outline-none transition-[border-color,box-shadow,background-color] duration-300 focus:bg-ink focus-visible:outline-none";
 
-function PreviewPanel({ form, onEdit }: { form: ContactForm; onEdit: () => void }) {
+function PreviewPanel({ form, onEdit, failed = false }: { form: ContactForm; onEdit: () => void; failed?: boolean }) {
   const [copied, setCopied] = useState(false);
   const { subject, body } = composeMessage(form);
   const mailto = `mailto:${personal.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -191,7 +263,7 @@ function PreviewPanel({ form, onEdit }: { form: ContactForm; onEdit: () => void 
           initial={{ scale: 0, rotate: -45 }}
           animate={{ scale: 1, rotate: 0 }}
           transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.15 }}
-          className="grid size-12 shrink-0 place-items-center rounded-2xl bg-mint/15 text-mint"
+          className="grid size-12 shrink-0 place-items-center rounded-lg bg-mint/15 text-mint"
         >
           <Check className="size-6" />
         </motion.span>
@@ -203,7 +275,16 @@ function PreviewPanel({ form, onEdit }: { form: ContactForm; onEdit: () => void 
         </div>
       </div>
 
-      <div className="flex gap-3 rounded-2xl border border-iris/30 bg-iris/[0.07] p-4 text-sm leading-relaxed text-fg/85">
+      {failed ? (
+        <div className="flex gap-3 rounded-lg border border-[#ff7a8a]/30 bg-[#ff7a8a]/[0.07] p-4 text-sm leading-relaxed text-fg/85">
+          <CircleAlert className="mt-0.5 size-4 shrink-0 text-[#ff7a8a]" />
+          <p>
+            <strong className="font-semibold text-fg">Your message couldn&apos;t be sent.</strong> Please check your
+            connection and try again, or use one of the options below — your message is ready to go.
+          </p>
+        </div>
+      ) : (
+      <div className="flex gap-3 rounded-lg border border-iris/30 bg-iris/[0.07] p-4 text-sm leading-relaxed text-fg/85">
         <Info className="mt-0.5 size-4 shrink-0 text-iris" />
         <p>
           <strong className="font-semibold text-fg">Nothing has been sent yet.</strong> Online form submission
@@ -213,8 +294,9 @@ function PreviewPanel({ form, onEdit }: { form: ContactForm; onEdit: () => void 
             : ". Copy your message below so you have it ready to send directly."}
         </p>
       </div>
+      )}
 
-      <div className="rounded-2xl border border-line bg-ink/60 p-5">
+      <div className="rounded-lg border border-line bg-ink/60 p-5">
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-dim">Subject</p>
         <p className="mt-1.5 text-fg/90">{subject}</p>
         <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.2em] text-dim">Message</p>
@@ -227,7 +309,7 @@ function PreviewPanel({ form, onEdit }: { form: ContactForm; onEdit: () => void 
         {hasEmail && (
           <a
             href={mailto}
-            className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-accent-soft"
+            className="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-3 text-sm font-semibold text-ink shadow-[0_0_20px_-8px_rgb(0_255_136/0.7)] transition-colors hover:bg-accent-soft"
           >
             <Mail className="size-4" /> Send via email
           </a>
@@ -237,7 +319,7 @@ function PreviewPanel({ form, onEdit }: { form: ContactForm; onEdit: () => void 
             href={whatsapp}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-semibold text-ink transition-opacity hover:opacity-90"
+            className="inline-flex items-center gap-2 rounded-md bg-[#25D366] px-5 py-3 text-sm font-semibold text-ink transition-opacity hover:opacity-90"
           >
             <WhatsAppIcon /> Send via WhatsApp
           </a>
@@ -245,7 +327,7 @@ function PreviewPanel({ form, onEdit }: { form: ContactForm; onEdit: () => void 
         <button
           type="button"
           onClick={copy}
-          className="inline-flex items-center gap-2 rounded-full border border-line-strong px-5 py-3 text-sm transition-colors hover:bg-white/5"
+          className="inline-flex items-center gap-2 rounded-md border border-line-strong px-5 py-3 text-sm transition-colors hover:border-accent/50 hover:text-accent"
         >
           {copied ? <Check className="size-4 text-mint" /> : <Copy className="size-4" />}
           {copied ? "Copied" : "Copy message"}
@@ -253,7 +335,7 @@ function PreviewPanel({ form, onEdit }: { form: ContactForm; onEdit: () => void 
         <button
           type="button"
           onClick={onEdit}
-          className="inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm text-muted transition-colors hover:text-fg"
+          className="inline-flex items-center gap-2 rounded-md px-4 py-3 text-sm text-muted transition-colors hover:text-fg"
         >
           <ArrowLeft className="size-4" /> Edit message
         </button>
@@ -267,6 +349,8 @@ export function Contact() {
   const [errors, setErrors] = useState<ContactErrors>({});
   const [touched, setTouched] = useState<Partial<Record<keyof ContactForm, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState<SendStatus>("idle");
+  const [gotcha, setGotcha] = useState("");
   const [focused, setFocused] = useState(false);
   const ids = { name: useId(), email: useId(), description: useId() };
 
@@ -286,6 +370,7 @@ export function Contact() {
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (status === "sending") return;
     const all = validateAll(form);
     setErrors(all);
     setTouched({ name: true, email: true, projectType: true, budget: true, description: true });
@@ -295,17 +380,32 @@ export function Contact() {
       el?.focus();
       return;
     }
-    setSubmitted(true);
+    if (!formspreeEnabled) {
+      setSubmitted(true);
+      return;
+    }
+    setStatus("sending");
+    sendToFormspree(form, gotcha)
+      .then(() => setStatus("sent"))
+      .catch(() => setStatus("error"));
+  };
+
+  const reset = () => {
+    setForm(emptyForm);
+    setErrors({});
+    setTouched({});
+    setSubmitted(false);
+    setStatus("idle");
   };
 
   const filledCount = Object.values(form).filter((v) => v.trim() !== "").length;
-  const energy = submitted ? 2 : focused || filledCount > 0 ? 1 : 0;
+  const energy = submitted || status === "sent" ? 2 : focused || filledCount > 0 ? 1 : 0;
   const borderFor = (k: keyof ContactForm) =>
-    errors[k] ? "border-accent/70" : "border-line focus:border-fg/40 hover:border-line-strong";
+    errors[k] ? "border-[#ff7a8a]/70" : "border-line hover:border-line-strong focus:border-accent/70 focus:shadow-[0_0_0_3px_rgb(0_255_136/0.12)]";
 
   return (
     <section id="contact" className="relative overflow-hidden py-28 md:py-36">
-      <div className="pointer-events-none absolute bottom-0 left-1/2 -z-10 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-accent/10 blur-[140px]" />
+      <div className="pointer-events-none absolute bottom-0 left-1/2 -z-10 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-accent/[0.06] blur-[140px]" />
       <div className="mx-auto max-w-6xl px-5 md:px-6">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
@@ -330,7 +430,7 @@ export function Contact() {
                   href={`https://wa.me/${personal.whatsapp.replace(/\D/g, "")}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center gap-3 rounded-2xl border border-line p-4 transition-colors hover:border-line-strong"
+                  className="group flex items-center gap-3 rounded-lg border border-line p-4 transition-colors hover:border-line-strong"
                 >
                   <WhatsAppIcon className="size-5 text-[#25D366]" />
                   <span className="text-fg/90 group-hover:text-fg">Chat on WhatsApp</span>
@@ -344,26 +444,36 @@ export function Contact() {
                       href={s.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-center gap-3 rounded-2xl border border-line bg-ink-2/40 p-4 transition-colors hover:border-line-strong"
+                      className="glow-hover group flex items-center gap-3 rounded-lg border border-line bg-surface/60 p-4"
                     >
-                      <BrandIcon icon={s.icon} className="size-5 text-muted transition-colors group-hover:text-fg" />
+                      <BrandIcon icon={s.icon} className="size-5 text-muted transition-colors group-hover:text-accent" />
                       <span className="text-sm text-fg/90 group-hover:text-fg">{s.label}</span>
-                      <ArrowUpRight className="ml-auto size-4 text-dim transition-transform group-hover:rotate-45 group-hover:text-fg" />
+                      <ArrowUpRight className="ml-auto size-4 text-dim transition-transform group-hover:rotate-45 group-hover:text-accent" />
                     </a>
                   ))}
                 </div>
               )}
-              <p className="flex items-center gap-2 pt-1 text-sm text-dim">
+              <p className="flex items-center gap-2 pt-1 font-mono text-xs text-dim">
                 <MapPin className="size-3.5" /> {personal.location} · Open to remote work worldwide
               </p>
             </div>
           </div>
 
           <div className="lg:col-span-7">
-            <div className="relative rounded-[32px] border border-line bg-ink-2/80 p-6 shadow-[0_40px_120px_-40px_rgb(0_0_0/0.8)] backdrop-blur md:p-10">
+            <div className="relative overflow-hidden rounded-xl border border-line bg-surface/80 p-6 shadow-[0_40px_120px_-40px_rgb(0_0_0/0.8),0_0_50px_-30px_rgb(0_255_136/0.4)] backdrop-blur md:p-10">
+              <TerminalBar path="~/contact" className="-mx-6 -mt-6 mb-6 md:-mx-10 md:-mt-10 md:mb-8" />
               <AnimatePresence mode="wait">
-                {submitted ? (
-                  <PreviewPanel form={form} onEdit={() => setSubmitted(false)} />
+                {status === "sent" ? (
+                  <SentPanel name={form.name} email={form.email} onReset={reset} />
+                ) : submitted || status === "error" ? (
+                  <PreviewPanel
+                    form={form}
+                    failed={status === "error"}
+                    onEdit={() => {
+                      setSubmitted(false);
+                      setStatus("idle");
+                    }}
+                  />
                 ) : (
                   <motion.form
                     key="form"
@@ -377,6 +487,17 @@ export function Contact() {
                     aria-label="Project enquiry"
                     onFocus={() => setFocused(true)}
                   >
+                    {/* Spam honeypot: hidden from people, bots tend to fill it in. */}
+                    <input
+                      type="text"
+                      name="_gotcha"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      value={gotcha}
+                      onChange={(e) => setGotcha(e.target.value)}
+                      className="absolute -left-[9999px] size-px opacity-0"
+                    />
                     <div className="grid gap-6 sm:grid-cols-2">
                       <Field id={ids.name} label="Your name" error={errors.name}>
                         <input
@@ -456,14 +577,26 @@ export function Contact() {
 
                     <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
                       <p className="text-xs leading-relaxed text-dim">
-                        Checked in your browser only — nothing is sent anywhere.
+                        {formspreeEnabled
+                          ? "Sent securely via Formspree. I’ll reply to the email you provide."
+                          : "Checked in your browser only — nothing is sent anywhere."}
                       </p>
                       <button
                         type="submit"
-                        className="group inline-flex items-center justify-center gap-2 rounded-full bg-fg px-7 py-3.5 text-sm font-semibold text-ink transition-transform hover:scale-[1.03] active:scale-[0.98]"
+                        disabled={status === "sending"}
+                        aria-busy={status === "sending"}
+                        className="group inline-flex items-center justify-center gap-2 rounded-md bg-accent px-7 py-3.5 text-sm font-semibold text-ink shadow-[0_0_24px_-8px_rgb(0_255_136/0.7)] transition-transform hover:scale-[1.03] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70 disabled:hover:scale-100"
                       >
-                        Review message
-                        <Send className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                        {status === "sending" ? (
+                          <>
+                            Sending… <Loader2 className="size-4 animate-spin" />
+                          </>
+                        ) : (
+                          <>
+                            {formspreeEnabled ? "Send message" : "Review message"}
+                            <Send className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                          </>
+                        )}
                       </button>
                     </div>
                   </motion.form>

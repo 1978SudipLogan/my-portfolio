@@ -14,14 +14,14 @@ export function ProjectArt({ project, className = "" }: { project: Project; clas
         <radialGradient id={`${id}-glow`} cx="70%" cy="30%" r="80%">
           <stop offset="0%" stopColor={a} stopOpacity="0.55" />
           <stop offset="55%" stopColor={b} stopOpacity="0.08" />
-          <stop offset="100%" stopColor="#0c101c" stopOpacity="0" />
+          <stop offset="100%" stopColor="#07120e" stopOpacity="0" />
         </radialGradient>
         <linearGradient id={`${id}-line`} x1="0" x2="1" y1="0" y2="1">
           <stop offset="0%" stopColor={a} />
           <stop offset="100%" stopColor={b} />
         </linearGradient>
       </defs>
-      <rect width="400" height="260" fill="#0c101c" />
+      <rect width="400" height="260" fill="#07120e" />
       <rect width="400" height="260" fill={`url(#${id}-glow)`} />
       <g fill="none" stroke={`url(#${id}-line)`} strokeWidth="1.2">
         {project.motif === "rings" &&

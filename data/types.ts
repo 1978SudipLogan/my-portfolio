@@ -13,6 +13,8 @@ export type PersonalInfo = {
   email: string;
   /** Display format, e.g. "+91 79799 12877". Leave empty to hide call actions. */
   phone: string;
+  /** Profile photo in /public. */
+  photo: string;
   /** International format, digits only (e.g. "9779800000000"). Leave empty until supplied. */
   whatsapp: string;
   resumeUrl: string;

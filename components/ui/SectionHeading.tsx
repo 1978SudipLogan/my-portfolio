@@ -9,18 +9,29 @@ type Props = {
   align?: "left" | "center";
 };
 
+/** Blinking block cursor — purely decorative. */
+export function Cursor({ className = "" }: { className?: string }) {
+  return <span aria-hidden="true" className={`inline-block animate-blink bg-accent align-middle ${className}`} />;
+}
+
 export function SectionHeading({ index, eyebrow, title, description, align = "left" }: Props) {
   const centered = align === "center";
   return (
     <Reveal className={`mb-14 md:mb-20 ${centered ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}`}>
       <p
-        className={`mb-5 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.22em] text-muted ${centered ? "justify-center" : ""}`}
+        className={`mb-5 inline-flex items-center gap-2 rounded-md border border-line bg-ink-2/70 px-3 py-1.5 font-mono text-xs uppercase tracking-[0.18em] text-muted ${centered ? "mx-auto" : ""}`}
       >
+        <span aria-hidden="true" className="text-accent">
+          {">"}
+        </span>
         <span className="text-accent">{index}</span>
-        <span className="h-px w-8 bg-line-strong" />
+        <span aria-hidden="true" className="text-dim">
+          {"//"}
+        </span>
         {eyebrow}
+        <Cursor className="ml-0.5 h-3.5 w-[7px]" />
       </p>
-      <h2 className="font-display text-[clamp(2.25rem,5.5vw,4.25rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-balance">
+      <h2 className="font-display text-[clamp(2.1rem,5.2vw,4rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-balance">
         {title}
       </h2>
       {description && (
@@ -32,7 +43,7 @@ export function SectionHeading({ index, eyebrow, title, description, align = "le
   );
 }
 
-/** Italic serif accent used inside headings. */
+/** Accent phrase inside headings: neon green → cyan. */
 export function Accent({ children }: { children: ReactNode }) {
-  return <span className="font-serif font-normal italic tracking-[-0.01em] text-accent-soft">{children}</span>;
+  return <span className="text-gradient">{children}</span>;
 }
