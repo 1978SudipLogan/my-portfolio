@@ -1,0 +1,478 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowLeft, ArrowUpRight, CircleAlert, Copy, Check, Info, Mail, MapPin, Phone, Send, type LucideIcon } from "lucide-react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { personal } from "@/data/personal";
+import { ContactVisual } from "@/components/three/Scenes";
+import { activeSocials } from "@/data/socials";
+import { BrandIcon, WhatsAppIcon } from "@/components/ui/BrandIcon";
+import { Accent, SectionHeading } from "@/components/ui/SectionHeading";
+import {
+  budgetRanges,
+  composeMessage,
+  DESCRIPTION_MAX,
+  emptyForm,
+  projectTypes,
+  validateAll,
+  validateField,
+  type ContactErrors,
+  type ContactForm,
+} from "./validation";
+
+const hasEmail = personal.email.trim() !== "";
+const hasWhatsApp = personal.whatsapp.trim() !== "";
+const hasPhone = personal.phone.trim() !== "";
+const telHref = `tel:${personal.phone.replace(/[^\d+]/g, "")}`;
+
+/** Contact card: the value is a link (mailto / tel) with a one-click copy button. */
+function CopyCard({ icon: Icon, href, value, label }: { icon: LucideIcon; href: string; value: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+  return (
+    <div className="flex items-center gap-2 rounded-2xl border border-line bg-ink-2/40 p-2 pl-4 transition-colors hover:border-line-strong">
+      <Icon className="size-5 shrink-0 text-accent" />
+      <a href={href} className="min-w-0 flex-1 truncate py-2 text-fg/90 hover:text-fg">
+        {value}
+      </a>
+      <button
+        type="button"
+        onClick={copy}
+        aria-label={copied ? `${label} copied` : `Copy ${label.toLowerCase()}`}
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-xs text-muted transition-colors hover:text-fg"
+      >
+        {copied ? <Check className="size-3.5 text-mint" /> : <Copy className="size-3.5" />}
+        <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+      </button>
+    </div>
+  );
+}
+
+function Field({
+  id,
+  label,
+  error,
+  children,
+  hint,
+}: {
+  id: string;
+  label: string;
+  error?: string;
+  hint?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <div className="mb-2 flex items-baseline justify-between gap-3">
+        <label htmlFor={id} className="text-sm font-medium text-fg/90">
+          {label}
+        </label>
+        {hint}
+      </div>
+      {children}
+      <AnimatePresence initial={false}>
+        {error && (
+          <motion.p
+            id={`${id}-error`}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="flex items-center gap-1.5 pt-2 text-sm text-accent-soft"
+          >
+            <CircleAlert className="size-3.5 shrink-0" /> {error}
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function ChoiceGroup({
+  name,
+  legend,
+  options,
+  value,
+  error,
+  onChange,
+}: {
+  name: keyof ContactForm;
+  legend: string;
+  options: readonly string[];
+  value: string;
+  error?: string;
+  onChange: (v: string) => void;
+}) {
+  const id = useId();
+  return (
+    <fieldset aria-describedby={error ? `${id}-error` : undefined} aria-invalid={!!error}>
+      <legend className="mb-3 text-sm font-medium text-fg/90">{legend}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((opt) => {
+          const checked = value === opt;
+          return (
+            <label
+              key={opt}
+              className={`cursor-pointer rounded-full border px-4 py-2 text-sm transition-all duration-300 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-soft ${
+                checked
+                  ? "border-accent bg-accent/15 text-fg"
+                  : "border-line text-muted hover:border-line-strong hover:text-fg"
+              }`}
+            >
+              <input
+                type="radio"
+                name={name}
+                value={opt}
+                checked={checked}
+                onChange={() => onChange(opt)}
+                className="sr-only"
+              />
+              {opt}
+            </label>
+          );
+        })}
+      </div>
+      <AnimatePresence initial={false}>
+        {error && (
+          <motion.p
+            id={`${id}-error`}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="flex items-center gap-1.5 pt-2 text-sm text-accent-soft"
+          >
+            <CircleAlert className="size-3.5 shrink-0" /> {error}
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </fieldset>
+  );
+}
+
+const inputCls =
+  "w-full rounded-2xl border bg-white/[0.02] px-4 py-3.5 text-fg placeholder:text-dim outline-none transition-colors duration-300 focus:bg-white/[0.04] focus-visible:outline-none";
+
+function PreviewPanel({ form, onEdit }: { form: ContactForm; onEdit: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const { subject, body } = composeMessage(form);
+  const mailto = `mailto:${personal.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const whatsapp = `https://wa.me/${personal.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(`${subject}\n\n${body}`)}`;
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(`${subject}\n\n${body}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <motion.div
+      key="preview"
+      initial={{ opacity: 0, y: 24, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -12 }}
+      transition={{ duration: 0.6 }}
+      role="status"
+      aria-live="polite"
+      className="flex flex-col gap-6"
+    >
+      <div className="flex items-start gap-4">
+        <motion.span
+          initial={{ scale: 0, rotate: -45 }}
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.15 }}
+          className="grid size-12 shrink-0 place-items-center rounded-2xl bg-mint/15 text-mint"
+        >
+          <Check className="size-6" />
+        </motion.span>
+        <div>
+          <h3 className="font-display text-2xl font-semibold tracking-tight">
+            Thanks, {form.name.trim().split(" ")[0]} — your message is ready.
+          </h3>
+          <p className="mt-2 leading-relaxed text-muted">Everything checks out. Here&apos;s a preview of what you wrote.</p>
+        </div>
+      </div>
+
+      <div className="flex gap-3 rounded-2xl border border-iris/30 bg-iris/[0.07] p-4 text-sm leading-relaxed text-fg/85">
+        <Info className="mt-0.5 size-4 shrink-0 text-iris" />
+        <p>
+          <strong className="font-semibold text-fg">Nothing has been sent yet.</strong> Online form submission
+          isn&apos;t connected on this site at the moment
+          {hasEmail || hasWhatsApp
+            ? " — please use one of the direct options below to deliver your message. It will open pre-filled."
+            : ". Copy your message below so you have it ready to send directly."}
+        </p>
+      </div>
+
+      <div className="rounded-2xl border border-line bg-ink/60 p-5">
+        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-dim">Subject</p>
+        <p className="mt-1.5 text-fg/90">{subject}</p>
+        <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.2em] text-dim">Message</p>
+        <pre className="mt-1.5 max-h-56 overflow-y-auto whitespace-pre-wrap font-sans text-sm leading-relaxed text-muted">
+          {body}
+        </pre>
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        {hasEmail && (
+          <a
+            href={mailto}
+            className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-accent-soft"
+          >
+            <Mail className="size-4" /> Send via email
+          </a>
+        )}
+        {hasWhatsApp && (
+          <a
+            href={whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-semibold text-ink transition-opacity hover:opacity-90"
+          >
+            <WhatsAppIcon /> Send via WhatsApp
+          </a>
+        )}
+        <button
+          type="button"
+          onClick={copy}
+          className="inline-flex items-center gap-2 rounded-full border border-line-strong px-5 py-3 text-sm transition-colors hover:bg-white/5"
+        >
+          {copied ? <Check className="size-4 text-mint" /> : <Copy className="size-4" />}
+          {copied ? "Copied" : "Copy message"}
+        </button>
+        <button
+          type="button"
+          onClick={onEdit}
+          className="inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm text-muted transition-colors hover:text-fg"
+        >
+          <ArrowLeft className="size-4" /> Edit message
+        </button>
+      </div>
+    </motion.div>
+  );
+}
+
+export function Contact() {
+  const [form, setForm] = useState<ContactForm>(emptyForm);
+  const [errors, setErrors] = useState<ContactErrors>({});
+  const [touched, setTouched] = useState<Partial<Record<keyof ContactForm, boolean>>>({});
+  const [submitted, setSubmitted] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const ids = { name: useId(), email: useId(), description: useId() };
+
+  const update = (field: keyof ContactForm, value: string) => {
+    setForm((f) => ({ ...f, [field]: value }));
+    // Validate live once the visitor has interacted with the field (or for choice groups).
+    if (touched[field] || field === "projectType" || field === "budget") {
+      setErrors((e) => ({ ...e, [field]: validateField(field, value) }));
+    }
+  };
+
+  const blur = (field: keyof ContactForm) => {
+    setFocused(false);
+    setTouched((t) => ({ ...t, [field]: true }));
+    setErrors((e) => ({ ...e, [field]: validateField(field, form[field]) }));
+  };
+
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const all = validateAll(form);
+    setErrors(all);
+    setTouched({ name: true, email: true, projectType: true, budget: true, description: true });
+    const first = Object.keys(all)[0] as keyof ContactForm | undefined;
+    if (first) {
+      const el = e.currentTarget.querySelector<HTMLElement>(`[name="${first}"]`);
+      el?.focus();
+      return;
+    }
+    setSubmitted(true);
+  };
+
+  const filledCount = Object.values(form).filter((v) => v.trim() !== "").length;
+  const energy = submitted ? 2 : focused || filledCount > 0 ? 1 : 0;
+  const borderFor = (k: keyof ContactForm) =>
+    errors[k] ? "border-accent/70" : "border-line focus:border-fg/40 hover:border-line-strong";
+
+  return (
+    <section id="contact" className="relative overflow-hidden py-28 md:py-36">
+      <div className="pointer-events-none absolute bottom-0 left-1/2 -z-10 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-accent/10 blur-[140px]" />
+      <div className="mx-auto max-w-6xl px-5 md:px-6">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5">
+            <SectionHeading
+              index="06"
+              eyebrow="Contact"
+              title={
+                <>
+                  Let&apos;s build something <Accent>great together.</Accent>
+                </>
+              }
+              description="Have an idea, a project, or a business problem that needs a technical solution? I'm open to freelance opportunities, collaborations, and product development projects."
+            />
+            <div className="relative -mt-6 hidden aspect-square w-full max-w-[380px] lg:block">
+              <ContactVisual energy={energy} />
+            </div>
+            <div className="mt-2 space-y-3 lg:mt-0">
+              {hasEmail && <CopyCard icon={Mail} href={`mailto:${personal.email}`} value={personal.email} label="Email" />}
+              {hasPhone && <CopyCard icon={Phone} href={telHref} value={personal.phone} label="Phone number" />}
+              {hasWhatsApp && (
+                <a
+                  href={`https://wa.me/${personal.whatsapp.replace(/\D/g, "")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-3 rounded-2xl border border-line p-4 transition-colors hover:border-line-strong"
+                >
+                  <WhatsAppIcon className="size-5 text-[#25D366]" />
+                  <span className="text-fg/90 group-hover:text-fg">Chat on WhatsApp</span>
+                </a>
+              )}
+              {activeSocials.length > 0 && (
+                <div className="grid grid-cols-2 gap-3">
+                  {activeSocials.map((s) => (
+                    <a
+                      key={s.label}
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-center gap-3 rounded-2xl border border-line bg-ink-2/40 p-4 transition-colors hover:border-line-strong"
+                    >
+                      <BrandIcon icon={s.icon} className="size-5 text-muted transition-colors group-hover:text-fg" />
+                      <span className="text-sm text-fg/90 group-hover:text-fg">{s.label}</span>
+                      <ArrowUpRight className="ml-auto size-4 text-dim transition-transform group-hover:rotate-45 group-hover:text-fg" />
+                    </a>
+                  ))}
+                </div>
+              )}
+              <p className="flex items-center gap-2 pt-1 text-sm text-dim">
+                <MapPin className="size-3.5" /> {personal.location} · Open to remote work worldwide
+              </p>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            <div className="relative rounded-[32px] border border-line bg-ink-2/80 p-6 shadow-[0_40px_120px_-40px_rgb(0_0_0/0.8)] backdrop-blur md:p-10">
+              <AnimatePresence mode="wait">
+                {submitted ? (
+                  <PreviewPanel form={form} onEdit={() => setSubmitted(false)} />
+                ) : (
+                  <motion.form
+                    key="form"
+                    noValidate
+                    onSubmit={onSubmit}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0, y: -12 }}
+                    transition={{ duration: 0.4 }}
+                    className="flex flex-col gap-7"
+                    aria-label="Project enquiry"
+                    onFocus={() => setFocused(true)}
+                  >
+                    <div className="grid gap-6 sm:grid-cols-2">
+                      <Field id={ids.name} label="Your name" error={errors.name}>
+                        <input
+                          id={ids.name}
+                          name="name"
+                          autoComplete="name"
+                          placeholder="Jane Doe"
+                          value={form.name}
+                          onChange={(e) => update("name", e.target.value)}
+                          onBlur={() => blur("name")}
+                          aria-invalid={!!errors.name}
+                          aria-describedby={errors.name ? `${ids.name}-error` : undefined}
+                          className={`${inputCls} ${borderFor("name")}`}
+                        />
+                      </Field>
+                      <Field id={ids.email} label="Email" error={errors.email}>
+                        <input
+                          id={ids.email}
+                          name="email"
+                          type="email"
+                          inputMode="email"
+                          autoComplete="email"
+                          placeholder="jane@company.com"
+                          value={form.email}
+                          onChange={(e) => update("email", e.target.value)}
+                          onBlur={() => blur("email")}
+                          aria-invalid={!!errors.email}
+                          aria-describedby={errors.email ? `${ids.email}-error` : undefined}
+                          className={`${inputCls} ${borderFor("email")}`}
+                        />
+                      </Field>
+                    </div>
+
+                    <ChoiceGroup
+                      name="projectType"
+                      legend="Project type"
+                      options={projectTypes}
+                      value={form.projectType}
+                      error={errors.projectType}
+                      onChange={(v) => update("projectType", v)}
+                    />
+
+                    <ChoiceGroup
+                      name="budget"
+                      legend="Budget range"
+                      options={budgetRanges}
+                      value={form.budget}
+                      error={errors.budget}
+                      onChange={(v) => update("budget", v)}
+                    />
+
+                    <Field
+                      id={ids.description}
+                      label="Project description"
+                      error={errors.description}
+                      hint={
+                        <span
+                          className={`font-mono text-xs ${form.description.length > DESCRIPTION_MAX ? "text-accent-soft" : "text-dim"}`}
+                        >
+                          {form.description.length}/{DESCRIPTION_MAX}
+                        </span>
+                      }
+                    >
+                      <textarea
+                        id={ids.description}
+                        name="description"
+                        rows={5}
+                        placeholder="Goals, timeline, links to anything that inspires you…"
+                        value={form.description}
+                        onChange={(e) => update("description", e.target.value)}
+                        onBlur={() => blur("description")}
+                        aria-invalid={!!errors.description}
+                        aria-describedby={errors.description ? `${ids.description}-error` : undefined}
+                        className={`${inputCls} resize-y ${borderFor("description")}`}
+                      />
+                    </Field>
+
+                    <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+                      <p className="text-xs leading-relaxed text-dim">
+                        Checked in your browser only — nothing is sent anywhere.
+                      </p>
+                      <button
+                        type="submit"
+                        className="group inline-flex items-center justify-center gap-2 rounded-full bg-fg px-7 py-3.5 text-sm font-semibold text-ink transition-transform hover:scale-[1.03] active:scale-[0.98]"
+                      >
+                        Review message
+                        <Send className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                      </button>
+                    </div>
+                  </motion.form>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
