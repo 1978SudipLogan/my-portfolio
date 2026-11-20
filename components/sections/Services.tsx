@@ -28,7 +28,7 @@ export function Services() {
               delay={(i % 3) * 0.08}
               className={`h-full ${services.length % 3 === 2 && i === services.length - 1 ? "lg:col-span-2" : ""}`}
             >
-              <SpotlightCard className="glow-hover group h-full rounded-xl border border-line bg-surface/70 p-7">
+              <SpotlightCard className="beam glow-hover group h-full rounded-xl border border-line bg-surface/70 p-7 transition-transform duration-500 hover:-translate-y-1">
                 <div className="mb-10 flex items-start justify-between">
                   <span className="grid size-12 place-items-center rounded-lg border border-accent/25 bg-accent/[0.07] text-accent transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110">
                     <Icon className="size-5" />

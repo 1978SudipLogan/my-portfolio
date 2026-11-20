@@ -1,4 +1,6 @@
 import { Footer } from "@/components/layout/Footer";
+import { ConsoleEgg } from "@/components/fx/ConsoleEgg";
+import { Preloader } from "@/components/fx/Preloader";
 import { Navbar } from "@/components/layout/Navbar";
 import { ScrollUI } from "@/components/layout/ScrollUI";
 import { personal } from "@/data/personal";
@@ -35,6 +37,8 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
       />
+      <Preloader />
+      <ConsoleEgg />
       <ScrollUI />
       <a
         href="#main"

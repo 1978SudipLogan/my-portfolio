@@ -8,16 +8,18 @@ const FRAME_MS = 70; // ~14fps is plenty for a background texture
 
 /**
  * Subtle matrix-style glyph rain on a 2D canvas.
- * Desktop/tablet only: it never starts on small screens or with reduced motion,
+ * Desktop/tablet only unless `force` is set: it never starts on small screens or with reduced motion,
  * and pauses when scrolled out of view or when the tab is hidden.
  */
-export function MatrixRain({ className = "" }: { className?: string }) {
+export function MatrixRain({ className = "", force = false }: { className?: string; force?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    const ok = window.matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)");
+    const ok = window.matchMedia(
+      force ? "(prefers-reduced-motion: no-preference)" : "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+    );
     if (!ok.matches) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -73,7 +75,7 @@ export function MatrixRain({ className = "" }: { className?: string }) {
       io.disconnect();
       ro.disconnect();
     };
-  }, []);
+  }, [force]);
 
   return <canvas ref={ref} aria-hidden="true" className={className} />;
 }

@@ -25,8 +25,8 @@ export const personal: PersonalInfo = {
   current: { role: "Software Developer", company: "Magebytes Pvt. Ltd." },
   workPreference: "Full-time · Freelance · Remote",
   stats: [
-    { value: "1.5+", label: "Years shipping production code" },
-    { value: "5", label: "Production apps built, WMS to CRM" },
+    { value: "2+", label: "Years shipping production code" },
+    { value: "10+", label: "Projects completed, WMS to CRM" },
     { value: "2", label: "Full-stack products live" },
     { value: "8.6", label: "CGPA, B.Tech in ECE" },
   ],
@@ -53,6 +53,50 @@ export const personal: PersonalInfo = {
     },
   ],
   heroStack: ["Next.js", "React", "TypeScript", "Node.js", "PostgreSQL", "React Native"],
+  heroStats: [
+    { value: 2, suffix: "+", label: "Years experience" },
+    { value: 10, suffix: "+", label: "Projects completed" },
+    { value: 5000, suffix: "+", label: "Hours worked" },
+  ],
+  journey: [
+    {
+      when: "2019",
+      title: "Started B.Tech in ECE",
+      text: "Electronics & Communication Engineering at National Institute of Science & Technology, Berhampur.",
+      icon: "graduation",
+    },
+    { when: "2023", title: "Graduated · 8.6 CGPA", text: "Finished my B.Tech and went all-in on software engineering.", icon: "award" },
+    {
+      when: "Sep 2024",
+      title: "React Developer @ Aitanaa",
+      text: "Telecom configuration interfaces for Tata Consultancy Services on the BSNL 4G project.",
+      icon: "briefcase",
+    },
+    {
+      when: "Feb 2026",
+      title: "Software Developer @ Magebytes",
+      text: "Full-stack business software: a cold-storage WMS, a client portal and a B2B CRM.",
+      icon: "briefcase",
+    },
+    {
+      when: "Oct 2026",
+      title: "Launched Talkly",
+      text: "A real-time voice & chat platform with LiveKit calls and Razorpay credits.",
+      icon: "rocket",
+    },
+    {
+      when: "Now",
+      title: "Building with AI",
+      text: "LLMs, the Anthropic Claude API and MCP servers that connect assistants to real business data.",
+      icon: "sparkles",
+    },
+  ],
+  approach: [
+    { title: "Understand", text: "Start with the problem, the users and the data — before writing any code.", icon: "search" },
+    { title: "Model", text: "Design the schema, API contracts and roles & permissions up front.", icon: "database" },
+    { title: "Build", text: "Ship in small, reusable pieces — UI and API together, typed end to end.", icon: "code" },
+    { title: "Ship & refine", text: "Deploy early, watch how it's used, and keep iterating.", icon: "rocket" },
+  ],
   education: {
     degree: "B.Tech, Electronics & Communication Engineering",
     school: "National Institute of Science & Technology",

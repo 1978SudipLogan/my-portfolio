@@ -46,7 +46,7 @@ export const projects: Project[] = [
     palette: ["#34d399", "#3b82f6"],
     motif: "grid",
     image: "/projects/home-nest.png",
-    liveUrl: "https://home-nest-real-estate.vercel.app/",
+    liveUrl: "https://houserunn.com/",
     featured: true,
   },
 ];

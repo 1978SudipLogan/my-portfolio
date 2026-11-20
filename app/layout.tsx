@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { MotionProvider } from "@/components/providers/MotionProvider";
+import { CustomCursor } from "@/components/fx/CustomCursor";
+import { MatrixOverlay } from "@/components/fx/MatrixOverlay";
+import { Toaster } from "@/components/fx/Toaster";
+import { preloaderScript } from "@/components/fx/Preloader";
 import { personal } from "@/data/personal";
 import "./globals.css";
 
@@ -49,9 +53,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${inter.variable} ${space.variable} ${jetbrains.variable} antialiased`}
+      // The inline boot script may set data-booted before hydration.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: preloaderScript }} />
+      </head>
       <body className="scanlines min-h-dvh overflow-x-clip">
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          {children}
+          <CustomCursor />
+          <MatrixOverlay />
+          <Toaster />
+        </MotionProvider>
       </body>
     </html>
   );

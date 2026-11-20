@@ -2,15 +2,27 @@
 
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
 import { ArrowUp } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /** Thin reading-progress bar at the top of the page plus a floating back-to-top button. */
 export function ScrollUI() {
   const { scrollYProgress, scrollY } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 });
-  const [showTop, setShowTop] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [footerTopVisible, setFooterTopVisible] = useState(false);
 
-  useMotionValueEvent(scrollY, "change", (y) => setShowTop(y > 900));
+  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 900));
+
+  // The footer has its own back-to-top button; hide the floating one while it's on screen.
+  useEffect(() => {
+    const el = document.getElementById("footer-top");
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setFooterTopVisible(e.isIntersecting), { rootMargin: "0px 0px 120px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const showTop = scrolled && !footerTopVisible;
 
   return (
     <>

@@ -8,6 +8,12 @@ import { Accent, SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { TerminalBar } from "@/components/ui/TerminalBar";
+import { CountUp } from "@/components/ui/CountUp";
+import { parseStat } from "@/lib/stat";
+import { FloatingGlyphs } from "@/components/ui/FloatingGlyphs";
+import { Tilt } from "@/components/ui/Tilt";
+import { Approach } from "./about/Approach";
+import { Journey } from "./about/Journey";
 
 const strengthIcons: Record<PersonalInfo["strengths"][number]["icon"], LucideIcon> = {
   layers: Layers,
@@ -28,7 +34,7 @@ function ProfileCard() {
     { icon: Phone, label: "Phone", value: personal.phone, href: `tel:${personal.phone.replace(/[^\d+]/g, "")}` },
   ].filter((r) => r.value.trim() !== "");
   return (
-    <div className="glow-hover group/profile relative overflow-hidden rounded-xl border border-line bg-surface/80 p-6 md:p-7">
+    <div className="beam glow-hover group/profile relative overflow-hidden rounded-xl border border-line bg-surface/80 p-6 md:p-7">
       <TerminalBar path="~/profile" className="-mx-6 -mt-6 md:-mx-7 md:-mt-7" />
       <div className="relative -mx-6 mb-6 aspect-[6/5] overflow-hidden md:-mx-7">
         <Image
@@ -99,9 +105,22 @@ function ProfileCard() {
   );
 }
 
+function StatValue({ raw }: { raw: string }) {
+  const p = parseStat(raw);
+  if (!p) return raw;
+  return (
+    <>
+      {p.prefix}
+      <CountUp value={p.value} decimals={p.decimals} />
+      {p.suffix}
+    </>
+  );
+}
+
 export function About() {
   return (
-    <section id="about" className="relative mx-auto max-w-6xl px-5 py-28 md:px-6 md:py-36">
+    <section id="about" className="relative isolate mx-auto max-w-6xl px-5 py-28 md:px-6 md:py-36">
+      <FloatingGlyphs />
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7">
           <SectionHeading
@@ -124,7 +143,9 @@ export function About() {
 
         <div className="space-y-4 lg:col-span-5 lg:pt-4">
           <Reveal>
-            <ProfileCard />
+            <Tilt max={4} className="rounded-xl">
+              <ProfileCard />
+            </Tilt>
           </Reveal>
           <Reveal delay={0.1}>
             <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
@@ -133,7 +154,7 @@ export function About() {
                   <dt className="sr-only">{s.label}</dt>
                   <dd>
                     <span className="text-gradient block font-mono text-4xl font-semibold tracking-tight">
-                      {s.value}
+                      <StatValue raw={s.value} />
                     </span>
                     <span className="mt-1.5 block text-sm leading-snug text-muted">{s.label}</span>
                   </dd>
@@ -151,7 +172,7 @@ export function About() {
           return (
             <Reveal key={s.title} delay={0.06 * i} className="h-full">
               <SpotlightCard className="glow-hover group h-full rounded-xl border border-line bg-surface/60 p-6">
-                <span className="grid size-10 place-items-center rounded-lg border border-accent/25 bg-accent/10 text-accent transition-transform duration-500 group-hover:scale-110">
+                <span className="grid size-10 place-items-center rounded-lg border border-accent/25 bg-accent/10 text-accent transition-[transform,box-shadow] duration-500 group-hover:-translate-y-1 group-hover:rotate-[-8deg] group-hover:shadow-[0_0_20px_-4px_rgb(0_255_136/0.6)]">
                   <Icon className="size-5" />
                 </span>
                 <h4 className="mt-5 font-display text-lg font-semibold tracking-tight">{s.title}</h4>
@@ -161,6 +182,9 @@ export function About() {
           );
         })}
       </div>
+
+      <Journey />
+      <Approach />
     </section>
   );
 }

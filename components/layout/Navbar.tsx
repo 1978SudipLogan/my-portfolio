@@ -51,10 +51,10 @@ export function Navbar() {
   return (
     <>
       {/* Top bar: full navigation on desktop, logo + CTA on mobile. */}
-      <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 md:px-6">
+      <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 md:px-6 lg:px-7 xl:px-15 2xl:px-23">
         <nav
           aria-label="Primary"
-          className={`mx-auto flex max-w-6xl items-center justify-between rounded-xl border px-3 py-2 transition-all duration-500 ${
+          className={`mx-auto flex max-w-6xl items-center justify-between lg:max-w-none rounded-xl border px-3 py-2 transition-all duration-500 ${
             scrolled
               ? "border-line bg-ink/80 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.7)] backdrop-blur-xl"
               : "border-transparent bg-transparent"
@@ -78,7 +78,7 @@ export function Navbar() {
                 <a
                   href={`#${item.id}`}
                   aria-current={active === item.id ? "location" : undefined}
-                  className={`relative rounded-md px-2 py-2 font-mono text-xs transition-colors lg:px-4 lg:text-[13px] ${
+                  className={`nav-link relative rounded-md px-2 py-2 font-mono text-xs transition-colors lg:px-4 lg:text-[13px] ${
                     active === item.id ? "text-accent" : "text-muted hover:text-accent"
                   }`}
                 >
@@ -89,7 +89,13 @@ export function Navbar() {
                       transition={{ type: "spring", stiffness: 380, damping: 32 }}
                     />
                   )}
+                  <span aria-hidden="true" className="nav-bracket nav-bracket-l">
+                    [
+                  </span>
                   {item.label}
+                  <span aria-hidden="true" className="nav-bracket nav-bracket-r">
+                    ]
+                  </span>
                 </a>
               </li>
             ))}
