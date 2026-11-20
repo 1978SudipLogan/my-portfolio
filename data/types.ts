@@ -28,6 +28,7 @@ export type PersonalInfo = {
   strengths: { icon: "layers" | "smartphone" | "building" | "rocket"; title: string; text: string }[];
   /** Technologies highlighted in the hero. */
   heroStack: string[];
+  education: { degree: string; school: string; period: string; location: string; grade: string };
 };
 
 export type SkillGroup = {

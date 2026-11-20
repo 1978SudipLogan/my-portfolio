@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     "Next.js Developer",
     "React Native Developer",
     "Node.js Developer",
-    "Freelance Developer Delhi",
+    "Software Engineer Noida",
     "Web Developer India",
   ],
   openGraph: {

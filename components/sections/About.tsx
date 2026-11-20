@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Briefcase, Building2, Clock, Layers, Mail, MapPin, Phone, Rocket, Smartphone, type LucideIcon } from "lucide-react";
+import { Briefcase, Building2, Clock, GraduationCap, Layers, Mail, MapPin, Phone, Rocket, Smartphone, type LucideIcon } from "lucide-react";
 import { personal } from "@/data/personal";
 import type { PersonalInfo } from "@/data/types";
 import { activeSocials } from "@/data/socials";
@@ -20,6 +20,7 @@ function ProfileCard() {
   const facts = [
     { icon: Briefcase, label: "Currently", value: `${personal.current.role} @ ${personal.current.company}` },
     { icon: MapPin, label: "Based in", value: personal.location },
+    { icon: GraduationCap, label: "Education", value: `${personal.education.degree} · ${personal.education.school} (${personal.education.period}) · ${personal.education.grade}` },
     { icon: Clock, label: "Open to", value: personal.workPreference },
   ];
   const reach = [
