@@ -35,7 +35,7 @@ export const skillGroups: SkillGroup[] = [
     title: "Backend Development",
     description: "APIs and services that power the product behind the interface.",
     icon: "server",
-    items: ["Node.js", "Express.js", "NestJS", "Prisma ORM", "Zod", "REST APIs", "JWT & RBAC", "OAuth 2.0", "Webhooks"],
+    items: ["Node.js", "Express.js", "NestJS", "Python", "FastAPI", "Prisma ORM", "Zod", "REST APIs", "JWT & RBAC", "OAuth 2.0", "Webhooks"],
   },
   {
     id: "databases",
@@ -75,6 +75,8 @@ export const marqueeTech: string[] = [
   "TypeScript",
   "Node.js",
   "NestJS",
+  "Python",
+  "FastAPI",
   "PostgreSQL",
   "MongoDB",
   "Redis",
