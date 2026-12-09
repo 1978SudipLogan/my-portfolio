@@ -1,81 +1,51 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowLeft, Shuffle } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { navItems } from "@/data/navigation";
-import { TerminalBar } from "@/components/ui/TerminalBar";
+import { useRef, useState } from "react";
+import { InteractiveTerminal } from "@/components/terminal/InteractiveTerminal";
+import { MatrixRain } from "@/components/ui/MatrixRain";
 
-const QUIPS = [
-  "This page was refactored out of existence.",
-  "404: page went to get coffee and never came back.",
-  "It works on my machine. Just not this URL.",
-  "The route you requested has been garbage-collected.",
-  "Even git log can't find this one.",
-];
-
-/** Playful terminal-style 404 with a glitching code and quick links back home. */
+/** 404: glitching code above a fully interactive local terminal; `matrix` toggles a background glyph rain. */
 export function NotFoundTerminal() {
-  const path = usePathname();
-  const [quip, setQuip] = useState(0);
+  const path = usePathname().slice(0, 80);
+  const [matrix, setMatrix] = useState(false);
+  const matrixRef = useRef(false);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8 }}
-      className="w-full max-w-xl text-center"
-    >
-      <h1
-        data-text="404"
-        className="glitch font-display text-[clamp(6rem,28vw,11rem)] font-bold leading-none tracking-[-0.06em] text-gradient"
+    <>
+      {matrix && <MatrixRain force className="pointer-events-none fixed inset-0 -z-10 size-full opacity-40" />}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+        className="mx-auto flex h-dvh w-full max-w-5xl flex-col gap-3 px-3 py-3 md:gap-4 md:px-6 md:py-6"
       >
-        404
-      </h1>
-
-      <div className="mt-8 overflow-hidden rounded-xl border border-line bg-ink/90 text-left font-mono text-[13px] shadow-[0_0_60px_-30px_rgb(0_255_136/0.6)]">
-        <TerminalBar path="~/404" />
-        <div className="space-y-1.5 p-5 leading-relaxed">
-          <p>
-            <span className="text-accent">❯</span> cd {path}
-          </p>
-          <p className="text-[#ff8a80]">bash: cd: {path}: No such file or directory</p>
-          <p>
-            <span className="text-accent">❯</span> fortune
-          </p>
-          <p className="text-fg/75" aria-live="polite">
-            {QUIPS[quip]}
-          </p>
-          <p>
-            <span className="text-accent">❯</span> ls ~/
-          </p>
-          <p className="flex flex-wrap gap-x-4 gap-y-1">
-            {navItems.map((n) => (
-              <Link key={n.id} href={`/#${n.id}`} className="text-iris underline-offset-2 hover:underline">
-                {n.id}/
-              </Link>
-            ))}
-          </p>
+        <div className="flex items-center justify-between gap-4">
+          <h1 data-text="404" className="glitch font-display text-5xl font-bold leading-none tracking-[-0.06em] text-gradient md:text-7xl">
+            404
+          </h1>
+          <Link
+            href="/"
+            className="inline-flex shrink-0 items-center gap-2 rounded-md bg-accent px-4 py-2.5 text-sm font-semibold text-ink shadow-[0_0_28px_-8px_rgb(0_255_136/0.6)] transition-colors hover:bg-accent-soft"
+          >
+            <ArrowLeft className="size-4" /> Take me home
+          </Link>
         </div>
-      </div>
-
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-3 text-sm font-semibold text-ink shadow-[0_0_28px_-8px_rgb(0_255_136/0.6)] transition-colors hover:bg-accent-soft"
-        >
-          <ArrowLeft className="size-4" /> Take me home
-        </Link>
-        <button
-          type="button"
-          onClick={() => setQuip((q) => (q + 1) % QUIPS.length)}
-          className="inline-flex items-center gap-2 rounded-md border border-line-strong px-5 py-3 text-sm transition-colors hover:border-accent/60 hover:text-accent"
-        >
-          <Shuffle className="size-4" /> Another excuse
-        </button>
-      </div>
-    </motion.div>
+        <div className="min-h-0 flex-1">
+          <InteractiveTerminal
+            path={path}
+            onMatrix={() => {
+              const next = !matrixRef.current;
+              matrixRef.current = next;
+              setMatrix(next);
+              return next;
+            }}
+          />
+        </div>
+      </motion.div>
+    </>
   );
 }

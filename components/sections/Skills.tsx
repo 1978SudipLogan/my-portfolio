@@ -8,6 +8,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Accent, SectionHeading } from "@/components/ui/SectionHeading";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { Tilt } from "@/components/ui/Tilt";
+import { SkillsUniverse } from "./skills/SkillsUniverse";
 
 const chipList = {
   hidden: {},
@@ -36,6 +37,8 @@ export function Skills() {
           }
           description="The stack I reach for, grouped by what it helps me deliver. Hover around — it's alive."
         />
+
+        <SkillsUniverse />
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {skillGroups.map((g, i) => {

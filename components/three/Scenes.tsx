@@ -3,10 +3,14 @@
 import dynamic from "next/dynamic";
 import { SceneGate } from "./SceneGate";
 import type { CoreSceneProps } from "./CoreScene";
+import type { StorySceneProps } from "./StoryScene";
+import type { TechSceneProps } from "./TechScene";
 
 /* Heavy three.js bundles are split out and only fetched on the client. */
 const HeroSceneLazy = dynamic(() => import("./HeroScene"), { ssr: false });
 const CoreSceneLazy = dynamic(() => import("./CoreScene"), { ssr: false });
+const StorySceneLazy = dynamic(() => import("./StoryScene"), { ssr: false });
+const TechSceneLazy = dynamic(() => import("./TechScene"), { ssr: false });
 
 /** Static fallback used before load, without WebGL, or if the scene fails. */
 function OrbFallback({ size = "lg" }: { size?: "lg" | "md" }) {
@@ -36,4 +40,20 @@ export function ContactVisual({ energy }: CoreSceneProps) {
       className="absolute inset-0"
     />
   );
+}
+
+export function TechVisual(props: TechSceneProps) {
+  return (
+    <SceneGate
+      Scene={TechSceneLazy}
+      sceneProps={props}
+      fallback={<OrbFallback size="md" />}
+      className="absolute inset-0"
+    />
+  );
+}
+
+/** Scroll-story canvas. No fallback art: the DOM text layer carries the story. */
+export function StoryVisual(props: StorySceneProps) {
+  return <SceneGate Scene={StorySceneLazy} sceneProps={props} fallback={null} className="absolute inset-0" />;
 }

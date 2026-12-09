@@ -14,6 +14,7 @@ import { Marquee } from "@/components/sections/Marquee";
 import { Projects } from "@/components/sections/Projects";
 import { Services } from "@/components/sections/Services";
 import { Skills } from "@/components/sections/Skills";
+import { Story } from "@/components/sections/story/Story";
 
 const personJsonLd = {
   "@context": "https://schema.org",
@@ -50,6 +51,7 @@ export default function Home() {
       <main id="main">
         <Hero />
         <Marquee />
+        <Story />
         <About />
         <Services />
         <Projects />
